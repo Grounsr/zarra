@@ -1,7 +1,12 @@
-# Zarra Universal 3D
+# 3D-страницы упаковок ОРЗУИ ПОК
 
-3D-страница геля для стирки Zarra Universal, 3 л. Открывается по QR-коду: https://grounsr.github.io/zarra/
+| Упаковка | Адрес для QR | Папка |
+|---|---|---|
+| Zarra Universal, гель 3 л | https://grounsr.github.io/zarra/ | корень |
+| Violet зелёный, порошок 450 г | https://grounsr.github.io/zarra/violet-green/ | `violet-green` |
+| Violet сине-фиолетовый, порошок 450 г | https://grounsr.github.io/zarra/violet-blue/ | `violet-blue` |
 
-Этикетка: `front.webp` и `back.webp`. Модель бутылки: `model.json`. Тексты: `index.html`.
+Zarra: этикетка `front.webp` и `back.webp`, модель `model.json`, тексты `index.html`.
+Violet: развёртка `wrap.webp`, крышка `top.webp`, дно `bottom.webp`; общие тексты и просмотр `assets/box.js`.
 
-Не переименовывайте репозиторий: на его адрес ведёт QR-код.
+Не переименовывайте репозиторий и папки: на эти адреса ведут QR-коды.
