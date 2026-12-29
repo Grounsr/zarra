@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Zarra Universal 3D</title>
+<meta name="claude:search" content="Interactive 3D view of the Zarra Universal washing gel bottle, 3 litres. The visitor turns the blue bottle with a finger or mouse, zooms, flips between front and back label, and reads the benefits and dosage in Russian, Tajik or English. Bright sky-blue product page, also known as a 3D product viewer or QR landing page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Zarra Universal, гель для стирки 3 л: посмотрите бутылку в 3D">
+<meta name="theme-color" content="#1287d6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Pacifico&display=swap">
+<style>
+:root{--ink:#0b2d62;--pink:#d81b67;--sky:#1a9be0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:500 17px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-weight:800;font-size:clamp(26px,5vw,38px);line-height:1.1}
+button{font:700 16px/1 Montserrat,system-ui,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:99px;min-height:46px;padding:0 20px;cursor:pointer}
+button[aria-pressed=true]{background:var(--pink);color:#fff}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1000px;overflow:hidden;background:linear-gradient(#1287d6,#63c4f4 55%,#d8f1ff 82%,#fbe3f0)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.hero header{position:absolute;z-index:2;left:0;right:0;top:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hero h1{font:400 clamp(36px,9vw,58px)/1.1 Pacifico,cursive;color:#fff}
+.hero h1 span{display:block;font:700 15px/1.35 Montserrat,sans-serif;margin-top:4px}
+.lang,.side{display:flex;gap:6px;pointer-events:auto}
+.lang{flex:none}.lang button{flex:none;min-width:44px;min-height:44px;padding:0 12px;font-size:15px}
+.side{position:absolute;z-index:2;left:0;right:0;bottom:20px;justify-content:center}
+.hint{position:absolute;z-index:2;left:0;right:0;bottom:78px;text-align:center;font-weight:700;font-size:15px;pointer-events:none;transition:opacity .5s}
+.load{position:absolute;inset:0;display:grid;place-content:center;color:#fff;font-weight:700;pointer-events:none}
+</style>
+<section class="hero" id="hero">
+<header><h1>Zarra<span data-k="sub">Универсальный гель для стирки, 3 л</span></h1>
+<div class="lang" role="group" aria-label="Язык"><button id="ru" aria-pressed="true">РУ</button><button id="tj" aria-pressed="false">ТҶ</button><button id="en" aria-pressed="false">EN</button></div></header>
+<div class="load" id="load" role="status">0 %</div>
+<p class="hint" id="hint" data-k="hint">Проведите пальцем, чтобы повернуть</p>
+<div class="side"><button id="front" aria-pressed="true" data-k="front">Спереди</button><button id="back" aria-pressed="false" data-k="back">Сзади</button></div>
+</section>
+<style>
+.band{padding:clamp(36px,6vw,72px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.good ul{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px 32px}
+.good li{display:flex;gap:14px;align-items:center;font-weight:700;font-size:19px;line-height:1.25}.good svg{width:54px;flex:none}
+</style>
+<section class="band good"><div class="in"><h2 data-k="h1">Для белого и цветного</h2><ul id="good"></ul></div></section>
+<style>
+.dose{background:var(--ink);color:#fff}.dose p{margin-top:12px;max-width:62ch}
+.rows{margin-top:28px;display:grid;gap:18px}.rows div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:baseline}
+.rows b{font-size:26px;font-weight:800}.rows i{grid-column:1/-1;height:12px;border-radius:9px;background:#5cc8f7}.rows .hot i{background:#ff5c9d}
+</style>
+<section class="band dose"><div class="in"><h2 data-k="h2">Сколько наливать</h2><p data-k="dose">На стирку 5–7 кг белья. Мерный колпачок вмещает 90 мл.</p><div class="rows" id="rows"></div></div></section>
+<style>footer{background:#fbe3f0}footer p{max-width:66ch}footer p+p{margin-top:14px}</style>
+<footer class="band"><div class="in"><p data-k="safe"></p><p data-k="maker"></p></div></footer>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+const T={
+ru:{sub:'Универсальный гель для стирки, 3 л',hint:'Проведите пальцем, чтобы повернуть',front:'Спереди',back:'Сзади',h1:'Для белого и цветного',good:['Удаляет пятна','Бережёт ткань','Приятный аромат','Для машин-автоматов'],h2:'Сколько наливать',dose:'На стирку 5–7 кг белья. Мерный колпачок вмещает 90 мл.',rows:['Вода средней жёсткости, слабое загрязнение','Вода средней жёсткости, сильное загрязнение','Жёсткая вода, слабое загрязнение','Жёсткая вода, сильное загрязнение'],ml:'мл',safe:'Беречь от детей. При попадании в глаза немедленно промыть проточной водой. Хранить вдали от пищевых продуктов при температуре от +5 до +35 °C.',maker:'Производитель: ООО «ОРЗУИ ПОК», Республика Таджикистан. Тел. +992 919 127 148',err:'Не удалось загрузить 3D. Обновите страницу.'},
+tj:{sub:'Гели универсалии ҷомашӯӣ, 3 л',hint:'Барои гардондан ангуштро кашед',front:'Пеш',back:'Қафо',h1:'Барои сафед ва ранга',good:['Доғҳоро тоза мекунад','Матоъро эҳтиёт мекунад','Бӯйи хуш','Барои мошинҳои автоматӣ'],h2:'Чӣ қадар бояд рехт',dose:'Барои шустани 5–7 кг либос. Сарпӯши ченак 90 мл мегирад.',rows:['Оби дуруштиаш миёна, ифлосии кам','Оби дуруштиаш миёна, ифлосии зиёд','Оби дурушт, ифлосии кам','Оби дурушт, ифлосии зиёд'],ml:'мл',safe:'Аз кӯдакон дур нигоҳ доред. Ҳангоми ба чашм афтодан фавран бо оби равон шӯед. Аз маҳсулоти хӯрока дур, дар ҳарорати аз +5 то +35 °C нигоҳ доред.',maker:'Истеҳсолкунанда: ҶДММ «ОРЗУИ ПОК», Ҷумҳурии Тоҷикистон. Тел. +992 919 127 148',err:'3D бор нашуд. Саҳифаро нав кунед.'},
+en:{sub:'Universal washing gel, 3 l',hint:'Drag to turn the bottle',front:'Front',back:'Back',h1:'For white and coloured fabrics',good:['Removes stains','Cares for fabric','Pleasant scent','For washing machines'],h2:'How much to use',dose:'For a 5–7 kg load. The measuring cap holds 90 ml.',rows:['Medium-hard water, light soiling','Medium-hard water, heavy soiling','Hard water, light soiling','Hard water, heavy soiling'],ml:'ml',safe:'Keep out of reach of children. In case of contact with eyes, rinse immediately with running water. Store away from food at +5 to +35 °C.',maker:'Manufacturer: “ORZUI POK” LLC, Republic of Tajikistan. Tel. +992 919 127 148',err:'The 3D view did not load. Please refresh the page.'}};
+const IC=[['#e5256f','<path d="M0-13C6-5 10 0 10 5A10 10 0 0 1-10 5C-10 0-6-5 0-13Z" fill="#fff"/><path d="M-4 5l3 4 6-7" fill="none" stroke="#e5256f" stroke-width="2.6"/>'],['#0d9a72','<path d="M-5-11Q0-7 5-11L14-7 11 1 7 0V11H-7V0l-4 1-3-8Z" fill="#fff"/>'],['#7a3fe0',[0,1,2,3,4,5].map(k=>`<ellipse transform="rotate(${k*60})" cy="-8" rx="4" ry="5.5" fill="#fff"/>`).join('')+'<circle r="4" fill="#ffd166"/>'],['#1a9be0','<rect x="-10" y="-12" width="20" height="24" rx="3" fill="#fff"/><circle cy="3" r="6" fill="#1a9be0"/><path d="M-7-8H0" stroke="#1a9be0" stroke-width="2"/>']];
+const ML=[85,110,100,125];let L='ru',failed=false;
+function lang(l){L=l;const t=T[l];document.documentElement.lang=l==='tj'?'tg':l;document.querySelectorAll('[data-k]').forEach(e=>e.textContent=t[e.dataset.k]);
+$('good').innerHTML=t.good.map((s,i)=>`<li><svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="23" fill="${IC[i][0]}"/>${IC[i][1]}</svg>${s}</li>`).join('');
+$('rows').innerHTML=t.rows.map((s,i)=>`<div class="${i%2?'hot':''}"><span>${s}</span><b>${ML[i]} ${t.ml}</b><i style="width:${ML[i]/1.25}%"></i></div>`).join('');
+for(const k in T)$(k).setAttribute('aria-pressed',k===l);if(failed)$('load').textContent=t.err}
+for(const k in T)$(k).onclick=()=>lang(k);lang('ru');
+
+async function get(u,on){const r=await fetch(u);if(!r.ok)throw Error(u);if(!r.body)return r.text();const rd=r.body.getReader(),c=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);n+=value.length;on(n)}return new Blob(c).text()}
+const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+function geo(d){const g=new THREE.BufferGeometry(),p=new Int16Array(bin(d.p)),v=new Float32Array(p.length);for(let i=0;i<p.length;i++)v[i]=p[i]/90;
+g.setAttribute('position',new THREE.BufferAttribute(v,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(bin(d.q)),3,true));
+if(d.u)g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(bin(d.u)),2,true));
+g.setIndex(new THREE.BufferAttribute(d.n>65535?new Uint32Array(bin(d.i)):new Uint16Array(bin(d.i)),1));return g}
+async function start(){
+const hero=$('hero'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.NoToneMapping;R.setPixelRatio(Math.min(devicePixelRatio||1,2));hero.prepend(R.domElement);
+const size=1150152,d=JSON.parse(await get('model.json',n=>$('load').textContent=Math.min(99,Math.round(n/size*100))+' %'));
+const tl=new THREE.TextureLoader(),tex=u=>new Promise((a,b)=>tl.load(u,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();a(t)},undefined,b));
+const [tf,tb]=await Promise.all([tex('front.webp'),tex('back.webp')]);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,100,4000);
+// studio: soft boxes for reflections
+const E=new THREE.Scene();E.background=new THREE.Color(.3,.35,.42);const box=(x,y,z,w,h,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);E.add(m)};
+box(-7,2,5,2,11,3.4);box(8,1,3,1.4,10,2.4);box(0,9,0,8,8,1.1);box(-6,1,-6,1.6,10,2.6);box(6,2,-6,1.6,10,2.6);
+S.environment=new THREE.PMREMGenerator(R).fromScene(E,.035).texture;
+const key=new THREE.DirectionalLight(0xffffff,.33);key.position.set(-200,400,500);cam.add(key);S.add(cam);
+const G=new THREE.Group();G.position.y=-190;S.add(G);
+G.add(new THREE.Mesh(geo(d.body),new THREE.MeshPhysicalMaterial({color:0x012fc4,envMapIntensity:.95,roughness:.36,clearcoat:.35,clearcoatRoughness:.22})));
+const lab=(g,t)=>G.add(new THREE.Mesh(geo(g),new THREE.MeshPhysicalMaterial({map:t,roughness:.42,envMapIntensity:1.3,alphaTest:.02,alphaToCoverage:true,clearcoat:.25,clearcoatRoughness:.3,polygonOffset:true,polygonOffsetFactor:-2})));lab(d.front,tf);lab(d.back,tb);
+// cap: ribbed collar, wavy guard, measuring dome
+const C=new THREE.Group();C.position.x=d.neck[0];G.add(C);
+const white=new THREE.MeshPhysicalMaterial({color:0xe9f1fb,envMapIntensity:1.0,roughness:.4,clearcoat:.4,side:2}),frost=new THREE.MeshPhysicalMaterial({color:0xc9def8,roughness:.3,transparent:true,opacity:.86,side:2});
+const lathe=(a,m,n=96)=>{const g=new THREE.LatheGeometry(a.map(p=>new THREE.Vector2(p[0],p[1])),n),q=new THREE.Mesh(g,m);C.add(q);return g};
+lathe([[0,331],[27.2,331],[29.3,332],[29.3,334.5],[28.6,335.2],[28.6,341],[28.1,341.6],[28.6,342.2],[28.6,347],[28.1,347.6],[28.6,348.2],[28.8,356]],frost);
+const wv=lathe([[28.8,355],[28.8,357],[28.7,359],[28.5,361],[28.3,364],[27.3,364],[27.4,360],[27.6,355]],white,144),wp=wv.attributes.position;
+for(let i=0;i<wp.count;i++){const y=wp.getY(i);if(y>356){const a=Math.atan2(wp.getX(i),wp.getZ(i));wp.setY(i,356+(y-356)*(1+.62*Math.cos(4*a)))}}wv.computeVertexNormals();
+const dm=lathe([[27.5,354],[22.6,355],[22.3,360],[21.8,370],[21,376],[18.6,379.6],[14.5,381],[0,381.4]],white,168),dp=dm.attributes.position;
+for(let i=0;i<dp.count;i++){const y=dp.getY(i);if(y>356&&y<377){const x=dp.getX(i),z=dp.getZ(i),k=1+.012*Math.cos(28*Math.atan2(x,z));dp.setX(i,x*k);dp.setZ(i,z*k)}}dm.computeVertexNormals();
+// contact shadow
+const cv=document.createElement('canvas');cv.width=cv.height=256;const c=cv.getContext('2d'),gr=c.createRadialGradient(128,128,20,128,128,126);gr.addColorStop(0,'rgba(8,40,95,.62)');gr.addColorStop(.55,'rgba(8,40,95,.3)');gr.addColorStop(1,'rgba(8,40,95,0)');c.fillStyle=gr;c.fillRect(0,0,256,256);
+const sh=new THREE.Mesh(new THREE.PlaneGeometry(235,165),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.2;G.add(sh);
+// soap bubbles behind the bottle
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,B=[],bm=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transparent:true,opacity:.24,envMapIntensity:1.6,depthWrite:false});
+for(let i=0;i<16;i++){const a=i*2.4,r=170+(i*37%90),b=new THREE.Mesh(new THREE.SphereGeometry(5+(i*7%13),24,16),bm);b.position.set(Math.cos(a)*r,(i*61%400)-190,Math.sin(a)*r);S.add(b);B.push(b)}
+const O=new THREE.OrbitControls(cam,R.domElement);O.enableDamping=true;O.enablePan=false;O.minPolarAngle=.9;O.maxPolarAngle=1.72;O.rotateSpeed=.9;O.enableZoom=true;R.domElement.style.touchAction='pan-y';
+let dist=1000,goal=null,idle=0,touched=false;
+function fit(){const w=hero.clientWidth,h=hero.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(13*Math.PI/180);dist=Math.max(382/2/t/.70,215/2/t/cam.aspect/.86);cam.updateProjectionMatrix();O.minDistance=dist*.4;O.maxDistance=dist*1.25;const v=cam.position.clone();if(!v.length())v.set(.42,.1,1);cam.position.copy(v.setLength(dist))}
+fit();const ro=new ResizeObserver(fit);ro.observe(hero);
+// the wheel scrolls the page; pinch or Ctrl+wheel zooms
+R.domElement.addEventListener('wheel',e=>{if(!e.ctrlKey)e.stopImmediatePropagation()},{capture:true});
+O.addEventListener('start',()=>{goal=null;touched=true;idle=0;$('hint').style.opacity=0});
+const turn=a=>{goal=a;idle=0;touched=true;$('hint').style.opacity=0};$('front').onclick=()=>turn(0);$('back').onclick=()=>turn(Math.PI);
+let last=0,vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(hero);
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!vis)return;
+const p=cam.position,r=Math.hypot(p.x,p.z);let a=Math.atan2(p.x,p.z);
+if(goal!==null){let q=Math.atan2(Math.sin(goal-a),Math.cos(goal-a));a+=calm?q:q*Math.min(1,dt*5);p.x=Math.sin(a)*r;p.z=Math.cos(a)*r;p.y+=(dist*.06-p.y)*Math.min(1,dt*5);if(Math.abs(q)<.003)goal=null}
+else{idle+=dt;if(!calm&&!touched){a=.42*Math.cos(idle*.7);p.x=Math.sin(a)*r;p.z=Math.cos(a)*r}}
+if(!calm)B.forEach((b,i)=>{b.position.y+=dt*(7+i%5*3);if(b.position.y>230)b.position.y=-210});
+const f=Math.cos(a)>=0;$('front').setAttribute('aria-pressed',f);$('back').setAttribute('aria-pressed',!f);O.update();R.render(S,cam)}
+$('load').remove();requestAnimationFrame(frame);window.view=(a,e=.06)=>{goal=null;touched=true;cam.position.set(Math.sin(a),e,Math.cos(a)).setLength(dist)}}
+start().catch(e=>{console.error(e);failed=true;$('load').textContent=T[L].err});
+}</script></body></html>
